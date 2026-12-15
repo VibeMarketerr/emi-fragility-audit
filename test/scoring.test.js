@@ -14,7 +14,20 @@ import {
 } from '../src/scoring.js';
 
 const RANK = { resilient: 0, stressed: 1, fragile: 2 };
-const base = (overrides = {}) => ({ ...DEFAULT_INPUTS, ...overrides });
+// The numbers the arithmetic tests below were worked out against. Kept apart from DEFAULT_INPUTS so the
+// on-page example can change without touching them.
+const HEADLINE = Object.freeze({
+  emi: 50000,
+  income: 200000,
+  otherIncome: 0,
+  expenses: 80000,
+  savings: 900000,
+  payCutPct: 30,
+  gapMonths: 6,
+  floorIncome: 120000,
+  runwayMonths: 6,
+});
+const base = (overrides = {}) => ({ ...HEADLINE, ...overrides });
 const near = (actual, expected, message) =>
   assert.ok(Math.abs(actual - expected) < 1e-6, message ?? `${actual} is not close to ${expected}`);
 
@@ -73,7 +86,7 @@ describe('classification', () => {
 
 describe('assess', () => {
   it('shows the headline case: fine as a snapshot, stressed under stress', () => {
-    const a = assess(DEFAULT_INPUTS);
+    const a = assess(HEADLINE);
     assert.equal(a.snapshot.status, STATUS.RESILIENT);
     assert.equal(a.overall, STATUS.STRESSED);
     assert.deepEqual(
@@ -84,7 +97,7 @@ describe('assess', () => {
   });
 
   it('computes the pay cut and cover figures it reports', () => {
-    const { payCut, jobGap, floor } = assess(DEFAULT_INPUTS).byId;
+    const { payCut, jobGap, floor } = assess(HEADLINE).byId;
     near(payCut.income, 140000);
     near(payCut.surplus, 10000);
     near(jobGap.coverMonths, 900000 / 130000);
@@ -193,7 +206,7 @@ describe('simulate', () => {
   });
 
   it('applies the pay cut for the whole horizon', () => {
-    near(simulate('payCut', DEFAULT_INPUTS).endBalance, 900000 + 24 * 10000);
+    near(simulate('payCut', HEADLINE).endBalance, 900000 + 24 * 10000);
   });
 
   it('keeps other household income arriving through a gap', () => {
