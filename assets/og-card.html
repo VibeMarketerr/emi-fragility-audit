@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Share card source</title>
+  <!-- Source for assets/og-image.png (1200x630). The curve is drawn from the real model in src/scoring.js.
+       Regenerate: npm start, then screenshot http://localhost:4173/assets/og-card.html at 1200x630. -->
+  <style>
+    @font-face { font-family: 'Archivo'; src: url('fonts/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+    @font-face { font-family: 'IBM Plex Mono'; src: url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      position: relative;
+      font-family: 'Archivo', system-ui, sans-serif;
+      color: #0e1a25;
+      background-color: #edf1f4;
+      background-image: linear-gradient(rgba(14,26,37,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(14,26,37,.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .eyebrow { position: absolute; left: 64px; top: 56px; font: 500 22px 'IBM Plex Mono', monospace; color: #4b5c69; }
+    h1 {
+      position: absolute; left: 64px; top: 96px; width: 1072px; margin: 0;
+      font-size: 88px; font-weight: 800; font-stretch: 122%; line-height: 1.02; letter-spacing: -0.025em;
+    }
+    svg { position: absolute; left: 64px; top: 326px; }
+    .foot { position: absolute; left: 64px; bottom: 36px; right: 64px; display: flex; justify-content: space-between; font: 500 22px 'IBM Plex Mono', monospace; color: #4b5c69; }
+    .foot b { font-family: 'Archivo', sans-serif; font-weight: 700; font-stretch: 118%; color: #0e1a25; font-size: 26px; }
+  </style>
+</head>
+<body>
+  <div class="eyebrow">Career fragility test</div>
+  <h1>Can your EMI<br>survive a bad year?</h1>
+  <svg id="curve" width="1072" height="224" viewBox="0 0 1072 224"></svg>
+  <div class="foot"><b>EMI Fragility Audit</b><span>Free · open source · runs in your browser</span></div>
+
+  <script type="module">
+    import { simulate, DEFAULT_INPUTS } from '../src/scoring.js';
+
+    const sim = simulate('reset', DEFAULT_INPUTS);
+    const W = 1072, H = 224, top = 34, bottom = 12;
+    const bal = sim.series.map((p) => p.balance);
+    const lo = Math.min(...bal) - 160000, hi = Math.max(...bal);
+    const x = (m) => (m / sim.horizon) * W;
+    const y = (v) => top + ((hi - v) / (hi - lo)) * (H - top - bottom);
+    const f = (n) => n.toFixed(1);
+    const ns = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs, text) => { const n = document.createElementNS(ns, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text) n.textContent = text; return n; };
+
+    const svg = document.getElementById('curve');
+    const pts = sim.series.map((p) => `${f(x(p.month))},${f(y(p.balance))}`);
+    const line = 'M' + pts.join('L');
+    const clipBelow = el('clipPath', { id: 'below' });
+    clipBelow.append(el('rect', { x: 0, y: y(0), width: W, height: H }));
+    svg.append(
+      el('defs', {}),
+      el('line', { x1: 0, x2: W, y1: y(0), y2: y(0), stroke: '#0e1a25', 'stroke-width': 2 }),
+    );
+    svg.querySelector('defs').append(clipBelow);
+    const area = `${line}L${f(x(sim.horizon))},${f(y(0))}L0,${f(y(0))}Z`;
+    svg.append(
+      el('path', { d: area, fill: '#123c57', opacity: 0.1 }),
+      el('path', { d: area, fill: '#b2380b', opacity: 0.35, 'clip-path': 'url(#below)' }),
+      el('path', { d: line, fill: 'none', stroke: '#123c57', 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }),
+    );
+
+    const k = sim.series.findIndex((p) => p.balance < -0.5);
+    const a = sim.series[k - 1], b = sim.series[k];
+    const cx = x(a.month + a.balance / (a.balance - b.balance));
+    svg.append(
+      el('line', { x1: cx, x2: cx, y1: 24, y2: H - bottom, stroke: '#b2380b', 'stroke-width': 2, 'stroke-dasharray': '6 5' }),
+      el('circle', { cx, cy: y(0), r: 9, fill: '#edf1f4', stroke: '#b2380b', 'stroke-width': 4 }),
+      el('text', { x: cx - 16, y: 20, 'text-anchor': 'end', fill: '#b2380b', 'font-family': 'IBM Plex Mono, monospace', 'font-weight': 500, 'font-size': 22 }, `Savings run out in month ${sim.breakMonth}`),
+    );
+    document.documentElement.dataset.ready = 'true';
+  </script>
+</body>
+</html>
