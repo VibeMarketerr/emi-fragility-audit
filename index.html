@@ -99,6 +99,12 @@
     </section>
 
     <form class="inputs panel" id="inputs" autocomplete="off" novalidate>
+      <div class="examples">
+        <p class="examples-label" id="examples-label">Try an example</p>
+        <div class="example-row" id="examples" role="group" aria-labelledby="examples-label"></div>
+        <p class="hint" id="example-blurb" aria-live="polite"></p>
+      </div>
+
       <fieldset>
         <legend>Your numbers today</legend>
 
@@ -160,7 +166,7 @@
 
       <div class="actions">
         <button type="button" id="copy-link">Copy link to these numbers</button>
-        <button type="button" id="reset" class="quiet">Reset</button>
+        <button type="button" id="reset" class="quiet">Back to the example</button>
         <span class="status" id="action-status" role="status"></span>
       </div>
     </form>

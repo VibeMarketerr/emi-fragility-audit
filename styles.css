@@ -417,6 +417,21 @@ input[type='range']::-moz-range-thumb {
   box-shadow: 0 0 0 1px var(--ink);
 }
 
+.examples { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.examples-label { margin: 0 0 8px; font: 500 0.78rem var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.example-row { display: flex; flex-wrap: wrap; gap: 6px; }
+button.example-btn {
+  padding: 7px 11px;
+  border: 1px solid var(--rule);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+button.example-btn[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+button.example-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.examples .hint { margin: 8px 0 0; }
+
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 button {
   padding: 10px 14px;

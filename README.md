@@ -7,7 +7,7 @@ Stress-test an EMI against a pay cut, a job gap and a salary reset instead of to
 
 **[Live demo](https://vibemarketerr.github.io/emi-fragility-audit/)**
 
-![EMI Fragility Audit showing a stressed verdict and a savings curve that runs out in month 19](docs/screenshot.png)
+![EMI Fragility Audit with a ₹50,000 EMI on a ₹1,00,000 salary, a fragile verdict and a savings curve that runs out in month 19](docs/screenshot.png)
 
 ## The idea
 
@@ -73,6 +73,7 @@ styles.css            design tokens and layout (light and dark)
 src/
   scoring.js          the model: tests, verdict, month-by-month simulation
   copy.js             every sentence the tool shows
+  examples.js         the one-click example cases
   format.js           Indian digit grouping, lakh and crore shorthand
   state.js            share-link encoding and decoding
   app.js              DOM wiring and the SVG stress curve
