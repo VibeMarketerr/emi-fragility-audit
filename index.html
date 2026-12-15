@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EMI Fragility Audit: can your EMI survive a bad year?</title>
+  <meta name="description" content="Stress-test your EMI against a pay cut, a job gap and a salary reset. See month by month when your savings run out. Free, open source, and nothing you type leaves your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#EDF1F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1620" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="__SITE_URL__">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EMI Fragility Audit">
+  <meta property="og:title" content="Can your EMI survive a bad year?">
+  <meta property="og:description" content="Most EMI checks use today's salary. This one tests it against a pay cut, a job gap and a salary reset, and shows when your savings run out.">
+  <meta property="og:url" content="__SITE_URL__">
+  <meta property="og:image" content="__SITE_URL__assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A line chart of savings falling below zero, with the headline: can your EMI survive a bad year?">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Can your EMI survive a bad year?">
+  <meta name="twitter:description" content="Most EMI checks use today's salary. This one tests it against a pay cut, a job gap and a salary reset.">
+  <meta name="twitter:image" content="__SITE_URL__assets/og-image.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "EMI Fragility Audit",
+    "url": "__SITE_URL__",
+    "description": "Stress-test an EMI against a pay cut, a job gap and a salary reset instead of today's salary.",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+    "license": "https://opensource.org/licenses/MIT"
+  }
+  </script>
+
+  <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#inputs">Skip to the inputs</a>
+
+  <header class="top">
+    <span class="mark">EMI Fragility Audit</span>
+    <a class="source" href="__REPO_URL__">Source on GitHub</a>
+  </header>
+
+  <main class="layout">
+    <section class="hero">
+      <p class="eyebrow">Career fragility test</p>
+      <h1>Can your EMI survive a bad year?</h1>
+      <p class="lede">Most EMI checks use today's salary. This one runs your numbers through a pay cut, a job gap and a salary reset, then plots what is left in your account, month by month.</p>
+    </section>
+
+    <section class="readout panel" aria-labelledby="readout-h">
+      <h2 id="readout-h" class="sr-only">Result</h2>
+
+      <div class="read-row">
+        <div class="read-label">
+          <span>Today's snapshot</span>
+          <span class="mono" id="snap-detail"></span>
+        </div>
+        <strong class="read-status" id="snap-status"></strong>
+        <div class="meter" id="meter-snap" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="read-row stress">
+        <div class="read-label">
+          <span>Under stress</span>
+          <span class="mono" id="stress-detail"></span>
+        </div>
+        <strong class="read-status" id="stress-status"></strong>
+        <div class="meter" id="meter-stress" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+
+      <p class="verdict-line" id="verdict-line" aria-live="polite"></p>
+      <p class="gap-line" id="gap-line"></p>
+    </section>
+
+    <section class="chart panel" aria-labelledby="chart-h">
+      <div class="panel-head">
+        <h2 id="chart-h">Cash left, month by month</h2>
+        <fieldset class="seg-radio" id="scenario-group">
+          <legend class="sr-only">Scenario</legend>
+        </fieldset>
+      </div>
+      <p class="hint" id="scenario-hint"></p>
+      <div class="chart-wrap">
+        <svg id="chart" role="img" aria-label="Chart of savings over the next 24 months"></svg>
+      </div>
+      <p class="summary" id="chart-summary" aria-live="polite"></p>
+    </section>
+
+    <form class="inputs panel" id="inputs" autocomplete="off" novalidate>
+      <fieldset>
+        <legend>Your numbers today</legend>
+
+        <div class="field">
+          <div class="labelrow"><label for="f-emi">Monthly EMI</label><output class="fmt" id="h-emi" for="f-emi"></output></div>
+          <div class="control"><span aria-hidden="true">₹</span><input id="f-emi" name="emi" type="number" inputmode="numeric" min="0" step="500"></div>
+        </div>
+
+        <div class="field">
+          <div class="labelrow"><label for="f-income">Your monthly take-home</label><output class="fmt" id="h-income" for="f-income"></output></div>
+          <div class="control"><span aria-hidden="true">₹</span><input id="f-income" name="income" type="number" inputmode="numeric" min="0" step="1000"></div>
+          <p class="help">The income that would stop if you lost your job.</p>
+        </div>
+
+        <div class="field">
+          <div class="labelrow"><label for="f-otherIncome">Other household income</label><output class="fmt" id="h-otherIncome" for="f-otherIncome"></output></div>
+          <div class="control"><span aria-hidden="true">₹</span><input id="f-otherIncome" name="otherIncome" type="number" inputmode="numeric" min="0" step="1000"></div>
+          <p class="help">A partner's pay, rent, anything that keeps coming. Leave at 0 if none.</p>
+        </div>
+
+        <div class="field">
+          <div class="labelrow"><label for="f-expenses">Monthly essentials, without the EMI</label><output class="fmt" id="h-expenses" for="f-expenses"></output></div>
+          <div class="control"><span aria-hidden="true">₹</span><input id="f-expenses" name="expenses" type="number" inputmode="numeric" min="0" step="1000"></div>
+          <p class="help">Food, bills, school fees, insurance. What you would not cut.</p>
+        </div>
+
+        <div class="field">
+          <div class="labelrow"><label for="f-savings">Savings you could spend</label><output class="fmt" id="h-savings" for="f-savings"></output></div>
+          <div class="control"><span aria-hidden="true">₹</span><input id="f-savings" name="savings" type="number" inputmode="numeric" min="0" step="10000"></div>
+          <p class="help">Cash, FDs, liquid funds. Leave out anything you would not sell.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>What a bad year looks like</legend>
+
+        <div class="field">
+          <div class="labelrow"><label for="f-payCutPct">Pay cut</label><output class="fmt" id="h-payCutPct" for="f-payCutPct"></output></div>
+          <input id="f-payCutPct" name="payCutPct" type="range" min="5" max="60" step="5">
+        </div>
+
+        <div class="field">
+          <div class="labelrow"><label for="f-gapMonths">Time without a job</label><output class="fmt" id="h-gapMonths" for="f-gapMonths"></output></div>
+          <input id="f-gapMonths" name="gapMonths" type="range" min="0" max="18" step="1">
+        </div>
+
+        <div class="field">
+          <div class="labelrow"><label for="f-floorIncome">Salary after a reset</label><output class="fmt" id="h-floorIncome" for="f-floorIncome"></output></div>
+          <div class="control"><span aria-hidden="true">₹</span><input id="f-floorIncome" name="floorIncome" type="number" inputmode="numeric" min="0" step="1000"></div>
+          <p class="help">What you could realistically earn after a forced change.</p>
+        </div>
+
+        <div class="field">
+          <div class="labelrow"><label for="f-runwayMonths">Search time you want</label><output class="fmt" id="h-runwayMonths" for="f-runwayMonths"></output></div>
+          <input id="f-runwayMonths" name="runwayMonths" type="range" min="0" max="24" step="1">
+          <p class="help">Months you want to look without taking the first offer.</p>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" id="copy-link">Copy link to these numbers</button>
+        <button type="button" id="reset" class="quiet">Reset</button>
+        <span class="status" id="action-status" role="status"></span>
+      </div>
+    </form>
+
+    <section class="tests panel" aria-labelledby="tests-h">
+      <h2 id="tests-h">The four tests</h2>
+      <ul class="test-list" id="test-list"></ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Runs in your browser. Nothing you type is sent or stored. A share link keeps your numbers after the <code>#</code>, the part of an address that never reaches a server.</p>
+    <p>Rules of thumb, not financial advice. <a href="__REPO_URL__/blob/main/docs/METHODOLOGY.md">How the scores work</a>.</p>
+  </footer>
+
+  <noscript><p class="noscript">This tool needs JavaScript to run the stress test. Nothing is sent anywhere.</p></noscript>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

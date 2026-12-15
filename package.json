@@ -1,0 +1,28 @@
+{
+  "name": "emi-fragility-audit",
+  "version": "1.0.0",
+  "description": "Stress-test an EMI against a pay cut, a job gap and a salary reset instead of today's salary. Zero dependencies, runs entirely in the browser.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Kundan Pandey",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "check": "npm test && npm run build"
+  },
+  "keywords": [
+    "emi",
+    "home-loan",
+    "personal-finance",
+    "stress-test",
+    "financial-planning",
+    "india",
+    "vanilla-js",
+    "no-dependencies"
+  ]
+}
