@@ -5,6 +5,7 @@
 import { DEFAULT_INPUTS, DEFAULT_SCENARIO, SCENARIOS, assess, normalizeInputs, simulate } from './scoring.js';
 import { inr, inrCompact, months, pct } from './format.js';
 import { decodeState, encodeState } from './state.js';
+import { EXAMPLES, EXAMPLE_SCENARIO, exampleInputs } from './examples.js';
 import { STATUS_LABEL, VERDICT_COPY, SCENARIO_COPY, TEST_COPY, chartSummary, gapLine } from './copy.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -67,6 +68,44 @@ function buildScenarioPicker() {
   });
 }
 
+/* ---------- examples ---------- */
+
+function buildExamplePicker() {
+  const row = $('examples');
+  for (const example of EXAMPLES) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'example-btn';
+    button.dataset.example = example.id;
+    button.textContent = example.label;
+    row.append(button);
+  }
+  row.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-example]');
+    if (!button) return;
+    loadExample(EXAMPLES.find((example) => example.id === button.dataset.example));
+  });
+}
+
+function loadExample(example) {
+  scenario = EXAMPLE_SCENARIO;
+  setForm(exampleInputs(example));
+  paint();
+  syncHash();
+}
+
+/** Highlight the example the form currently matches, if any, and show what it is about. */
+function markExample(inputs) {
+  const match = EXAMPLES.find((example) => {
+    const full = exampleInputs(example);
+    return KEYS.every((key) => full[key] === inputs[key]);
+  });
+  for (const button of $('examples').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.example === match?.id));
+  }
+  $('example-blurb').textContent = match ? match.blurb : 'Your own numbers.';
+}
+
 function checkScenario() {
   for (const input of $('scenario-group').querySelectorAll('input')) input.checked = input.value === scenario;
 }
@@ -100,6 +139,7 @@ function paint() {
   const sim = simulate(scenario, inputs);
 
   for (const key of KEYS) formatted[key].textContent = describe(key, inputs[key]);
+  markExample(inputs);
 
   $('snap-detail').textContent = `EMI is ${pct(a.snapshot.ratio)} of income`;
   setStatus($('snap-status'), a.snapshot.status);
@@ -274,10 +314,7 @@ async function copyLink() {
 }
 
 function reset() {
-  scenario = DEFAULT_SCENARIO;
-  setForm(DEFAULT_INPUTS);
-  paint();
-  syncHash();
+  loadExample(EXAMPLES[0]);
   say('Back to the example');
 }
 
@@ -290,6 +327,7 @@ function loadFromHash() {
 /* ---------- start ---------- */
 
 buildScenarioPicker();
+buildExamplePicker();
 loadFromHash();
 
 $('inputs').addEventListener('input', () => {

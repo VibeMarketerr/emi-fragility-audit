@@ -34,13 +34,13 @@ export const DEFAULT_THRESHOLDS = Object.freeze({
 
 export const DEFAULT_INPUTS = Object.freeze({
   emi: 50000,
-  income: 200000,
+  income: 100000,
   otherIncome: 0,
-  expenses: 80000,
-  savings: 900000,
+  expenses: 30000,
+  savings: 600000,
   payCutPct: 30,
   gapMonths: 6,
-  floorIncome: 120000,
+  floorIncome: 70000,
   runwayMonths: 6,
 });
 
